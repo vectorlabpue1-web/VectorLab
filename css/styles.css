@@ -3,63 +3,226 @@
    ========================================= */
 :root {
     --vl-blue: #0066ff;
-    /* Azul eléctrico del logo */
+    --vl-blue-hover: #0052cc;
+    --vl-blue-light: #66a3ff;
+    --vl-steel: #c0c0c0;
     --vl-dark: #0f0f11;
-    /* Fondo negro mate */
+    --vl-surface: #141519;
     --vl-gray-card: #18181b;
-    /* Gris oscuro para elementos */
+    --vl-border: #2a2f3a;
+    --vl-border-accent: rgba(102, 163, 255, 0.35);
+    --vl-text-main: #ffffff;
+    --vl-text-secondary: #d4d4d8;
     --vl-text-muted: #a1a1aa;
-    /* Gris claro para textos */
 }
 
 /* =========================================
-   ESTILOS GENERALES
+   ESTILOS GENERALES Y ACCESIBILIDAD
    ========================================= */
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     background-color: var(--vl-dark);
-    color: #ffffff;
+    color: var(--vl-text-main);
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+:focus-visible {
+    outline: 3px solid var(--vl-blue-light);
+    outline-offset: 3px;
+}
+
+.vl-skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1200;
+    background-color: var(--vl-blue);
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.vl-text-secondary {
+    color: var(--vl-text-secondary);
+}
+
+.vl-text-muted {
+    color: var(--vl-text-muted);
+}
+
+.vl-accent-text {
+    color: var(--vl-blue-light);
+}
+
+.vl-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--vl-blue-light);
+}
+
+.vl-section-dark {
+    background-color: var(--vl-dark);
+}
+
+.vl-section-surface {
+    background-color: var(--vl-surface);
+    border-top: 1px solid var(--vl-border);
+    border-bottom: 1px solid var(--vl-border);
+}
+
+.vl-section-grid {
+    background-color: var(--vl-dark);
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(0, 102, 255, 0.08) 0%, transparent 65%),
+        linear-gradient(rgba(102, 163, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 163, 255, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 36px 36px, 36px 36px;
 }
 
 /* =========================================
    BARRA DE NAVEGACIÓN
    ========================================= */
 .bg-dark-custom {
-    background-color: rgba(15, 15, 17, 0.95);
-    /* Negro ligeramente transparente */
+    background-color: rgba(15, 15, 17, 0.94);
     backdrop-filter: blur(10px);
-    /* Efecto de cristal borroso atrás */
-    border-bottom: 1px solid #27272a;
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--vl-border);
+}
+
+.vl-nav-logo {
+    height: 40px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(0, 102, 255, 0.35));
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: #d4d4d8;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus-visible {
+    color: var(--vl-blue-light);
+}
+
+.vl-nav-pill {
+    border: 1px solid var(--vl-border-accent);
+    background-color: rgba(0, 102, 255, 0.12);
+    color: var(--vl-blue-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
 }
 
 /* =========================================
    SECCIÓN HERO
    ========================================= */
 .hero-section {
-    min-height: 100vh; /* Ocupa el 100% de la pantalla visible */
-    padding-top: 80px; /* Espacio para que no lo tape la barra de navegación */
-    /* Patrón de Metal Perforado 100% CSS (No requiere imagen) */
-    background-color: #222222; /* Color base del metal */
-    background-image: 
-        /* Capa 1: Viñeta oscura en los bordes y luz al centro */
-        radial-gradient(ellipse at center, rgba(0,0,0,0.2) 0%, #050505 100%),
-        /* Capa 2: Agujeros del metal perforado */
-        radial-gradient(circle, #080808 3px, transparent 3.5px),
-        /* Capa 3: Agujeros intercalados para el patrón de malla */
-        radial-gradient(circle, #080808 3px, transparent 3.5px);
-    background-size: 100% 100%, 14px 14px, 14px 14px;
-    background-position: center, 0 0, 7px 7px;
-    background-attachment: fixed;
+    padding-top: 96px;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--vl-border);
+    background-color: var(--vl-dark);
+    background-image:
+        radial-gradient(circle at 75% 42%, rgba(0, 102, 255, 0.16) 0%, rgba(16, 23, 34, 0.65) 35%, var(--vl-dark) 72%),
+        linear-gradient(rgba(102, 163, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 163, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
 }
 
-.hero-image-placeholder {
-    background-color: var(--vl-gray-card);
-    border: 1px dashed #3f3f46;
-    border-radius: 12px;
-    height: 400px;
+.vl-hero-title {
+    font-size: clamp(2.1rem, 5vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: var(--vl-text-main);
+}
+
+.vl-hero-lead {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    color: var(--vl-text-secondary);
+    max-width: 36rem;
+}
+
+.vl-hero-stage {
+    position: relative;
+    min-height: 400px;
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid var(--vl-border);
+    background-color: rgba(24, 24, 27, 0.55);
+    background-image:
+        radial-gradient(circle at center, rgba(0, 102, 255, 0.18) 0%, rgba(15, 15, 17, 0.85) 70%),
+        linear-gradient(rgba(102, 163, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 163, 255, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+}
+
+.vl-hero-stage::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 1px solid rgba(102, 163, 255, 0.25);
+    box-shadow: 0 0 0 32px rgba(102, 163, 255, 0.04), 0 0 0 64px rgba(102, 163, 255, 0.02);
+    pointer-events: none;
+}
+
+.vl-hero-mascot {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    max-height: 410px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
+}
+
+.vl-hero-tag {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background-color: rgba(15, 15, 17, 0.9);
+    border: 1px solid var(--vl-border-accent);
+    color: var(--vl-steel);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+}
+
+.vl-capability-strip {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--vl-border);
+    color: var(--vl-text-secondary);
+    font-size: 0.92rem;
+}
+
+.vl-capability-index {
+    color: var(--vl-blue-light);
+    font-weight: 700;
+    margin-right: 0.4rem;
 }
 
 /* =========================================
@@ -68,47 +231,213 @@ body {
 .btn-vl-primary {
     background-color: var(--vl-blue);
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--vl-blue);
     font-weight: 600;
-    transition: all 0.3s ease;
+    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.btn-vl-primary:hover {
-    background-color: #0052cc;
+.btn-vl-primary:hover,
+.btn-vl-primary:focus-visible {
+    background-color: var(--vl-blue-hover);
+    border-color: var(--vl-blue-light);
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 102, 255, 0.4);
+    box-shadow: 0 6px 20px rgba(0, 102, 255, 0.35);
 }
 
 .btn-vl-outline {
     background-color: transparent;
     color: #ffffff;
-    border: 1px solid var(--vl-text-muted);
+    border: 1px solid #52525b;
     font-weight: 600;
-    transition: all 0.3s ease;
+    transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
 }
 
-.btn-vl-outline:hover {
-    border-color: var(--vl-blue);
-    color: var(--vl-blue);
+.btn-vl-outline:hover,
+.btn-vl-outline:focus-visible {
+    border-color: var(--vl-blue-light);
+    color: var(--vl-blue-light);
+    background-color: rgba(0, 102, 255, 0.08);
+}
+
+.btn-vl-link {
+    color: var(--vl-blue-light);
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+}
+
+.btn-vl-link:hover,
+.btn-vl-link:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 .badge-custom {
-    background-color: rgba(0, 102, 255, 0.1);
-    color: var(--vl-blue);
-    border: 1px solid rgba(0, 102, 255, 0.3);
-    padding: 10px 16px;
-    font-size: 1rem;
+    background-color: rgba(0, 102, 255, 0.14);
+    color: var(--vl-blue-light);
+    border: 1px solid var(--vl-border-accent);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+    max-width: 100%;
+}
+
+.vl-tag-badge {
+    background-color: #111318;
+    color: #d4d4d8;
+    border: 1px solid #3f3f46;
     font-weight: 500;
+    padding: 0.42rem 0.7rem;
+    font-size: 0.78rem;
+}
+
+.vl-status-badge {
+    background-color: rgba(0, 102, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid var(--vl-blue-light);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+}
+
+.vl-status-badge-subtle {
+    background-color: rgba(192, 192, 192, 0.1);
+    color: var(--vl-steel);
+    border: 1px solid #3f3f46;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.32rem 0.6rem;
+    font-size: 0.7rem;
+}
+
+.vl-conceptual-note {
+    color: var(--vl-text-muted);
+    font-style: italic;
 }
 
 /* =========================================
-   ANIMACIÓN DE DESVANECIMIENTO Y SCROLL (FADE IN)
+   TARJETAS DE SERVICIOS Y VIDRIO
+   ========================================= */
+.service-card {
+    background-color: var(--vl-gray-card);
+    border: 1px solid var(--vl-border);
+    border-radius: 14px;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.service-card:hover {
+    border-color: rgba(102, 163, 255, 0.65);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 102, 255, 0.16);
+}
+
+.vl-feature-visual {
+    background: radial-gradient(ellipse at center, rgba(0, 102, 255, 0.16) 0%, #111318 75%);
+    border-top: 1px solid var(--vl-border);
+}
+
+@media (min-width: 992px) {
+    .vl-feature-visual {
+        border-top: 0;
+        border-left: 1px solid var(--vl-border);
+    }
+}
+
+.vl-reticle-box {
+    width: 100%;
+    max-width: 300px;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px dashed rgba(102, 163, 255, 0.35);
+    background-color: rgba(15, 15, 17, 0.75);
+}
+
+.vl-feature-img {
+    max-height: 150px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px rgba(0, 102, 255, 0.3));
+}
+
+.vl-secondary-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    padding: 0.35rem;
+    border-radius: 10px;
+    background-color: #111318;
+    border: 1px solid var(--vl-border);
+}
+
+.vl-concept-pill {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--vl-steel);
+    background-color: rgba(15, 15, 17, 0.85);
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+}
+
+.glass-card {
+    background-color: var(--vl-gray-card);
+    border: 1px solid var(--vl-border) !important;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.glass-card:hover {
+    border-color: rgba(102, 163, 255, 0.55) !important;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(0, 102, 255, 0.14);
+}
+
+/* =========================================
+   PASOS / BENEFICIOS Y NOSOTROS
+   ========================================= */
+.vl-step-card {
+    border-top: 2px solid var(--vl-blue);
+    padding-top: 1.15rem;
+}
+
+.vl-step-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--vl-blue-light);
+}
+
+.vl-monogram-panel {
+    padding: 2rem;
+    border-radius: 16px;
+    background-color: var(--vl-gray-card);
+    border: 1px solid var(--vl-border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.vl-monogram-img {
+    max-height: 200px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px rgba(0, 102, 255, 0.35));
+}
+
+/* =========================================
+   ANIMACIONES MODERADAS Y REDUCED MOTION
    ========================================= */
 .fade-in-element {
     opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    transform: translateY(20px);
+    transition: opacity 0.55s ease-out, transform 0.55s ease-out;
 }
 
 .fade-in-element.visible {
@@ -116,171 +445,94 @@ body {
     transform: translateY(0);
 }
 
-/* =========================================
-   EFECTO DEL LOGO FLOTANTE (HERO)
-   ========================================= */
 .floating-logo {
-    animation: float 5s ease-in-out infinite;
-    mix-blend-mode: lighten;
-    background-color: transparent !important;
+    animation: vlFloat 6s ease-in-out infinite;
 }
 
-@keyframes float {
-    0% {
-        transform: translateY(0px);
+@keyframes vlFloat {
+    0%,
+    100% {
+        transform: translateY(0);
     }
     50% {
-        transform: translateY(-20px);
+        transform: translateY(-8px);
     }
-    100% {
-        transform: translateY(0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .fade-in-element,
+    .fade-in-element.visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .floating-logo {
+        animation: none;
+    }
+
+    .btn-vl-primary,
+    .btn-vl-outline,
+    .service-card,
+    .glass-card {
+        transition: none;
+        transform: none;
     }
 }
 
 /* =========================================
-   ANIMACIÓN COMPLEJA PARA EL LOGO
+   ACORDEÓN FAQ Y FORMULARIOS OSCUROS
    ========================================= */
-.logo-animado-secuencia {
-    animation: barridoGiroBarrido 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-    will-change: transform, opacity;
-    display: block;
-    margin: 0 auto;
+.vl-faq-item {
+    background-color: transparent;
+    border-bottom: 1px solid var(--vl-border);
 }
 
-@keyframes barridoGiroBarrido {
-    0% {
-        opacity: 0;
-        transform: translateX(-150%) translateY(0) rotate(0deg);
-    }
-    15% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(0deg); /* Entra */
-    }
-    20% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(0deg); /* Espera */
-    }
-    30% {
-        opacity: 1;
-        transform: translateX(0) translateY(-60px) rotate(0deg); /* Salto */
-    }
-    40% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(0deg); /* Cae del salto */
-    }
-    45% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(0deg); /* Espera cortita */
-    }
-    60% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(360deg); /* Gira 360 */
-    }
-    70% {
-        opacity: 1;
-        transform: translateX(0) translateY(0) rotate(360deg); /* Espera */
-    }
-    85% {
-        opacity: 0;
-        transform: translateX(150%) translateY(0) rotate(360deg); /* Sale */
-    }
-    100% {
-        opacity: 0;
-        transform: translateX(150%) translateY(0) rotate(360deg); /* Oculto */
-    }
+.vl-faq-button {
+    background-color: transparent !important;
+    color: var(--vl-text-main) !important;
+    box-shadow: none !important;
+    padding-left: 0;
+    padding-right: 0;
 }
 
-/* =========================================
-   TARJETAS DE SERVICIOS
-   ========================================= */
-.service-card {
-    background-color: #0b0f14;
-    background-image: radial-gradient(ellipse at center, rgba(20, 25, 35, 0.6) 0%, #05070a 100%), radial-gradient(circle, #0d121a 2px, transparent 2.5px), radial-gradient(circle, #0d121a 2px, transparent 2.5px);
-    background-size: 100% 100%, 16px 16px, 16px 16px;
-    background-position: center, 0 0, 8px 8px;
-    border: 1px solid rgba(0, 102, 255, 0.5);
-    border-radius: 12px;
-    padding: 1rem;
-    transition: all 0.4s ease;
-    box-shadow: 0 0 30px rgba(0, 102, 255, 0.8), 0 0 60px rgba(0, 102, 255, 0.5), inset 0 0 20px rgba(0, 102, 255, 0.4);
-}
-
-.service-card:hover {
-    border-color: rgba(0, 102, 255, 0.9);
-    transform: translateY(-8px);
-    box-shadow: 0 0 50px rgba(0, 102, 255, 1), 0 0 80px rgba(0, 102, 255, 0.8), inset 0 0 30px rgba(0, 102, 255, 0.6);
-}
-
-.glass-card {
-    background: rgba(10, 10, 12, 0.6);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(0, 102, 255, 0.5) !important;
-    transition: all 0.4s ease;
-    box-shadow: 0 0 30px rgba(0, 102, 255, 0.8), 0 0 60px rgba(0, 102, 255, 0.5), inset 0 0 20px rgba(0, 102, 255, 0.4);
-}
-
-.glass-card:hover {
-    border-color: rgba(0, 102, 255, 0.9) !important;
-    transform: translateY(-8px);
-    box-shadow: 0 0 50px rgba(0, 102, 255, 1), 0 0 80px rgba(0, 102, 255, 0.8), inset 0 0 30px rgba(0, 102, 255, 0.6);
-}
-
-.service-number {
-    font-size: 3.5rem;
-    font-weight: 800;
-    color: transparent;
-    -webkit-text-stroke: 2px #ffffff;
-    opacity: 1;
-    margin-bottom: 0px;
-    text-align: center;
-    text-shadow: 0 0 15px #0066ff, 0 0 30px #0066ff, 0 0 45px #0066ff;
-}
-
-.service-card .card-title {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.25rem;
-}
-
-.service-card .badge {
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    color: var(--vl-text-muted);
-}
-
-/* =========================================
-   GALERÍA DIDÁCTICA
-   ========================================= */
-.gallery-placeholder {
-    height: 450px;
-    background-color: #000000;
-    border-radius: 8px;
-}
-
-/* =========================================
-   FOOTER Y CONTACTO
-   ========================================= */
-.calendar-widget-placeholder {
-    background-color: var(--vl-gray-card);
-    border: 1px dashed #3f3f46;
-    height: 200px;
+.vl-faq-button:not(.collapsed) {
+    color: var(--vl-blue-light) !important;
 }
 
 .form-control-dark {
     background-color: var(--vl-gray-card);
     border: 1px solid #3f3f46;
     color: #ffffff;
-    transition: all 0.3s ease;
-}
-
-.form-control-dark:focus {
-    background-color: #27272a;
-    border-color: var(--vl-blue);
-    box-shadow: 0 0 0 0.25rem rgba(0, 102, 255, 0.25);
-    color: #ffffff;
 }
 
 .form-control-dark::placeholder {
-    color: #71717a;
+    color: var(--vl-text-muted);
+}
+
+/* =========================================
+   RESPONSIVE MÓVIL
+   ========================================= */
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding-top: 84px;
+        padding-bottom: 2.25rem;
+    }
+
+    .vl-hero-stage {
+        min-height: 310px;
+    }
+
+    .vl-hero-stage::before {
+        width: 220px;
+        height: 220px;
+    }
+
+    .vl-hero-mascot {
+        max-height: 300px;
+    }
 }

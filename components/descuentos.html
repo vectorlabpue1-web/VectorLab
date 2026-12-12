@@ -1,110 +1,21 @@
-<!-- SECCIÓN DESCUENTOS POR APERTURA -->
-<section id="descuentos" class="py-5"
-    style="background-image: linear-gradient(rgba(5, 10, 25, 0.9), rgba(0, 0, 5, 0.95)), url('https://images.unsplash.com/photo-1550684376-efcbd6e3f031?q=80&w=1920&auto=format&fit=crop'); background-size: cover; background-attachment: fixed; box-shadow: inset 0 150px 100px -50px #000000, inset 0 -150px 100px -50px #000000;">
-    <div class="container py-5 fade-in-element">
-        <div class="row align-items-center">
-            <!-- Columna Izquierda: Motivo y Texto -->
-            <div class="col-lg-5 mb-5 mb-lg-0 pe-lg-4">
-                <h2 class="display-2 fw-bolder mb-4"
-                    style="letter-spacing: 2px; color: #fff; text-shadow: 0 0 10px #0066ff, 0 0 20px #0066ff, 0 0 40px #0066ff;">
-                    Descuentos por <span style="color: #66a3ff;">Apertura</span></h2>
-
-                <p class="fs-3 fw-bold text-white mb-4" style="text-shadow: 1px 1px 5px rgba(0,0,0,1);">
-                    En VectorLab, celebramos el inicio de operaciones acercando la tecnología a tus manos.
-                </p>
-                <p class="text-white-50 fs-5" style="line-height: 1.7;">
-                    Nuestra misión es impulsar tus ideas, proyectos escolares y diseños industriales con la mejor
-                    manufactura digital. Por eso, hemos lanzado estas promociones por tiempo limitado para que
-                    compruebes la precisión y el nivel de detalle de nuestro trabajo sin afectar tu presupuesto. ¡Es
-                    el momento perfecto para hacer realidad tu proyecto!
+<!-- SECCIÓN NOVEDADES (Oculta en preapertura hasta contar con avisos reales aprobados) -->
+<section id="novedades" class="py-5 vl-section-surface">
+    <div class="container py-4 fade-in-element">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="vl-eyebrow mb-2">VECTOR LAB EN EVOLUCIÓN</span>
+                <h2 class="display-6 fw-bold text-white mb-3">Novedades de lanzamiento</h2>
+                <p class="vl-text-secondary mb-0">
+                    Aquí compartiremos avances confirmados del estudio cuando existan novedades públicas aprobadas.
                 </p>
             </div>
-
-            <!-- Columna Derecha: Carrusel -->
-            <div class="col-lg-7">
-                <div id="carouselDescuentos" class="carousel slide rounded-4 overflow-hidden" data-bs-ride="carousel"
-                    style="border: 2px solid rgba(0, 102, 255, 0.5); box-shadow: 0 0 25px rgba(0, 102, 255, 0.4);">
-                    <div class="carousel-indicators">
-                        <button type="button" data-bs-target="#carouselDescuentos" data-bs-slide-to="0" class="active"
-                            aria-current="true" aria-label="Slide 1"></button>
-                        <button type="button" data-bs-target="#carouselDescuentos" data-bs-slide-to="1"
-                            aria-label="Slide 2"></button>
-                        <button type="button" data-bs-target="#carouselDescuentos" data-bs-slide-to="2"
-                            aria-label="Slide 3"></button>
-                        <button type="button" data-bs-target="#carouselDescuentos" data-bs-slide-to="3"
-                            aria-label="Slide 4"></button>
-                    </div>
-                    <div class="carousel-inner">
-                        <!-- Slide 1: Corte Láser -->
-                        <div class="carousel-item active" data-bs-interval="4000">
-                            <img src="assets/img/promo_laser.jpg" class="d-block w-100"
-                                style="height: 480px; object-fit: cover; filter: brightness(0.45);" alt="Corte Láser">
-                            <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100"
-                                style="bottom: 0;">
-                                <h3 class="display-4 fw-bold text-white mb-3"
-                                    style="text-shadow: 0 0 10px #0066ff, 0 0 30px #0066ff;">Corte Láser</h3>
-                                <p class="fs-4 text-white" style="text-shadow: 1px 1px 4px rgba(0,0,0,1);">
-                                    <strong>15% de descuento</strong> en tus primeros grabados en acrílico.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- Slide 2: Impresión 3D -->
-                        <div class="carousel-item" data-bs-interval="4000">
-                            <img src="assets/img/promo_3d.jpg" class="d-block w-100"
-                                style="height: 480px; object-fit: cover; filter: brightness(0.45);" alt="Impresión 3D">
-                            <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100"
-                                style="bottom: 0;">
-                                <h3 class="display-4 fw-bold text-white mb-3"
-                                    style="text-shadow: 0 0 10px #0066ff, 0 0 30px #0066ff;">Impresión 3D</h3>
-                                <p class="fs-4 text-white" style="text-shadow: 1px 1px 4px rgba(0,0,0,1);">
-                                    <strong>10% de descuento</strong> en todas tus impresiones 3D.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- Slide 3: Corte Vinil -->
-                        <div class="carousel-item" data-bs-interval="4000">
-                            <img src="assets/img/promo_vinil.png" class="d-block w-100"
-                                style="height: 480px; object-fit: cover; filter: brightness(0.45);" alt="Corte Vinil">
-                            <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100"
-                                style="bottom: 0;">
-                                <h3 class="display-4 fw-bold text-white mb-3"
-                                    style="text-shadow: 0 0 10px #0066ff, 0 0 30px #0066ff;">Corte Vinil</h3>
-                                <p class="fs-4 text-white" style="text-shadow: 1px 1px 4px rgba(0,0,0,1);">
-                                    <strong>10% de descuento</strong> para personalizar espacios o productos.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- Slide 4: Estudiantes -->
-                        <div class="carousel-item" data-bs-interval="5000">
-                            <img src="assets/img/promo_estudiantes.png" class="d-block w-100"
-                                style="height: 480px; object-fit: cover; filter: brightness(0.45);" alt="Estudiantes">
-                            <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100"
-                                style="bottom: 0;">
-                                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-                                    <span class="badge bg-primary px-3 py-2 fs-6 border border-light">IBERO</span>
-                                    <span class="badge bg-primary px-3 py-2 fs-6 border border-light">UDLAP</span>
-                                    <span class="badge bg-primary px-3 py-2 fs-6 border border-light">UVM</span>
-                                    <span class="badge bg-primary px-3 py-2 fs-6 border border-light">ANAHUAC</span>
-                                    <span class="badge bg-primary px-3 py-2 fs-6 border border-light">UAMP</span>
-                                </div>
-                                <h3 class="display-5 fw-bold text-white mb-2"
-                                    style="text-shadow: 0 0 10px #0066ff, 0 0 30px #0066ff;">Descuento a Estudiantes
-                                </h3>
-                                <p class="fs-4 text-white" style="text-shadow: 1px 1px 4px rgba(0,0,0,1);">Aplica en
-                                    proyectos <strong>a partir de $50 MXN</strong> con credencial vigente.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselDescuentos"
-                        data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Anterior</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carouselDescuentos"
-                        data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Siguiente</span>
-                    </button>
+            <div class="col-lg-5">
+                <div class="card glass-card p-4 rounded-4">
+                    <span class="vl-eyebrow mb-2">ESTADO ACTUAL</span>
+                    <h3 class="h5 text-white fw-bold mb-2">Preapertura en curso</h3>
+                    <p class="small vl-text-muted mb-0">
+                        Sin promociones activas ni recepción de pedidos durante esta etapa.
+                    </p>
                 </div>
             </div>
         </div>

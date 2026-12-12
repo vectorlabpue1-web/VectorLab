@@ -4,7 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VECTORLAB | Manufactura Digital y Diseño</title>
+    <title>Vector Lab | Corte y Grabado Láser · Próximamente en San Andrés Cholula</title>
+    <meta name="description" content="Vector Lab en San Andrés Cholula, Puebla. Estudio tecnológico en preapertura enfocado en corte y grabado láser, diseño gráfico, vectorización y desarrollo web.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0f0f11">
+
+    <!-- Open Graph verificado (URL pública e imagen social absoluta pendientes de hosting) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:site_name" content="Vector Lab">
+    <meta property="og:title" content="Vector Lab | Tus ideas. Nuestra precisión.">
+    <meta property="og:description" content="Próximamente en San Andrés Cholula, Puebla: corte y grabado láser para proyectos personalizados, diseño gráfico, vectorización y desarrollo web.">
+
     <!-- Icono de pestaña -->
     <link rel="icon" href="assets/img/lobo.png" type="image/png">
 
@@ -13,60 +24,64 @@
 </head>
 
 <body class="bg-dark text-light">
+    <a class="visually-hidden-focusable vl-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-    <!-- Carga Dinámica de Componentes -->
+    <!-- Carga Dinámica de Componentes (11 contenedores preservados) -->
     <div id="comp-navbar"></div>
-    <div id="comp-hero"></div>
-    <div id="comp-descuentos"></div>
-    <div id="comp-nosotros"></div>
-    <div id="comp-mision"></div>
-    <div id="comp-galeria"></div>
-    <div id="comp-servicios"></div>
-    <div id="comp-beneficios"></div>
-    <div id="comp-faq"></div>
+
+    <main id="contenido-principal">
+        <div id="comp-hero"></div>
+        <div id="comp-servicios"></div>
+        <div id="comp-descuentos" class="d-none" hidden aria-hidden="true"></div>
+        <div id="comp-galeria" class="d-none" hidden aria-hidden="true"></div>
+        <div id="comp-nosotros"></div>
+        <div id="comp-mision"></div>
+        <div id="comp-beneficios"></div>
+        <div id="comp-faq"></div>
+    </main>
+
     <div id="comp-footer"></div>
 
-    <!-- Contenedor para el Modal Global (Mantiene limpio el HTML) -->
+    <!-- Contenedor para el Modal Global -->
     <div id="comp-modal"></div>
 
-    <!-- Burbuja Flotante de Chat -->
-    <div id="chat-bubble-container" class="position-fixed" style="bottom: 30px; right: 30px; z-index: 1050;">
-        <!-- Botón Flotante -->
-        <button id="chat-bubble-btn" class="btn btn-vl-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center" style="width: 65px; height: 65px; transition: all 0.3s ease;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-chat-dots-fill" viewBox="0 0 16 16">
-                <path d="M16 8c0 3.866-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.584.296-1.925.864-4.181 1.234-.2.032-.352-.176-.273-.362.354-.836.674-1.95.77-2.966C.744 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7M5 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0m4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0m3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
-            </svg>
+    <!-- Burbuja Flotante de Chat (desactivada e inerte en modo preapertura) -->
+    <div id="chat-bubble-container" class="position-fixed d-none" hidden aria-hidden="true" style="bottom: 24px; right: 24px; z-index: 1050;">
+        <button id="chat-bubble-btn" type="button" class="btn btn-vl-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;" disabled aria-hidden="true" tabindex="-1">
+            <span class="visually-hidden">Canal desactivado en preapertura</span>
         </button>
 
-        <!-- Panel de Chat -->
-        <div id="chat-panel" class="card glass-card d-none shadow-lg border-0" style="position: absolute; bottom: 80px; right: 0; width: 350px; border-radius: 15px; overflow: hidden; transform-origin: bottom right;">
+        <div id="chat-panel" class="card glass-card d-none shadow-lg border-0" aria-hidden="true" style="position: absolute; bottom: 76px; right: 0; width: 340px; border-radius: 15px; overflow: hidden;">
             <div class="card-header bg-transparent border-bottom border-secondary d-flex justify-content-between align-items-center p-3">
                 <h6 class="mb-0 text-white fw-bold d-flex align-items-center gap-2">
-                    <span style="color: #0066ff;">●</span> Envíanos tus archivos
+                    <span style="color: #66a3ff;">●</span> Preapertura Vector Lab
                 </h6>
-                <button id="chat-close-btn" type="button" class="btn-close btn-close-white" aria-label="Close" style="font-size: 0.8rem;"></button>
+                <button id="chat-close-btn" type="button" class="btn-close btn-close-white" aria-label="Cerrar" disabled tabindex="-1"></button>
             </div>
-            <div class="card-body p-4" style="background: rgba(15, 15, 17, 0.8);">
-                <form id="floating-chat-form">
-                    <div class="mb-3">
-                        <input type="text" id="chat-name" class="form-control form-control-dark form-control-sm" placeholder="Tu nombre" required>
+            <div class="card-body p-4" style="background: rgba(15, 15, 17, 0.92);">
+                <form id="floating-chat-form" novalidate aria-disabled="true">
+                    <fieldset disabled>
+                        <div class="mb-3">
+                            <input type="text" id="chat-name" class="form-control form-control-dark form-control-sm" placeholder="No disponible en preapertura" disabled tabindex="-1">
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" id="chat-email" class="form-control form-control-dark form-control-sm" placeholder="No disponible en preapertura" disabled tabindex="-1">
+                        </div>
+                        <div class="mb-3">
+                            <input type="tel" id="chat-phone" class="form-control form-control-dark form-control-sm" placeholder="No disponible en preapertura" disabled tabindex="-1">
+                        </div>
+                        <div class="mb-3">
+                            <textarea id="chat-message" class="form-control form-control-dark form-control-sm" rows="2" placeholder="Aún no recibimos pedidos ni cotizaciones." disabled tabindex="-1"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="chat-file" class="form-label small mb-1 vl-text-muted">Adjuntar archivo (desactivado)</label>
+                            <input type="file" id="chat-file" class="form-control form-control-dark form-control-sm" disabled tabindex="-1">
+                        </div>
+                        <button type="submit" class="btn btn-vl-primary btn-sm w-100 fw-bold mt-2" id="chat-submit-btn" disabled tabindex="-1">No disponible en preapertura</button>
+                    </fieldset>
+                    <div id="chat-status" class="mt-2 text-center small text-warning" role="status">
+                        Preapertura: aún no recibimos archivos, pedidos ni cotizaciones.
                     </div>
-                    <div class="mb-3">
-                        <input type="email" id="chat-email" class="form-control form-control-dark form-control-sm" placeholder="Tu correo electrónico" required>
-                    </div>
-                    <div class="mb-3">
-                        <input type="tel" id="chat-phone" class="form-control form-control-dark form-control-sm" placeholder="Tu número de WhatsApp (opcional)">
-                    </div>
-                    <div class="mb-3">
-                        <textarea id="chat-message" class="form-control form-control-dark form-control-sm" rows="3" placeholder="Describe tu proyecto o dudas..." required></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small mb-1">Adjuntar archivo (opcional)</label>
-                        <input type="file" id="chat-file" class="form-control form-control-dark form-control-sm text-muted">
-                        <div class="form-text small" style="color: #71717a; font-size: 0.75rem;">Máximo 5MB (PDF, PNG, JPG, AI).</div>
-                    </div>
-                    <button type="submit" class="btn btn-vl-primary btn-sm w-100 fw-bold mt-2" id="chat-submit-btn">Enviar a VectorLab</button>
-                    <div id="chat-status" class="mt-2 text-center small text-light d-none"></div>
                 </form>
             </div>
         </div>
