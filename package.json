@@ -1,0 +1,10 @@
+{
+  "name": "vectorlab-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio institucional de preapertura de Vector Lab",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}

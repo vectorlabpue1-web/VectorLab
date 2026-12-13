@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vectorlab.vectorlabpue1.workers.dev/sitemap.xml
