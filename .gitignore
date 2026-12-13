@@ -7,6 +7,7 @@ yarn-error.log*
 
 # Dependencias (si usáramos npm en el futuro)
 node_modules/
+dist/
 
 # Archivos del sistema operativo (Windows/Mac)
 .DS_Store

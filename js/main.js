@@ -4,8 +4,15 @@ import {
     promociones,
     obtenerServiciosVisibles,
     obtenerPromocionesVisibles,
-    obtenerGaleriaVisibles
+    obtenerGaleriaVisibles,
+    obtenerRedesOficialesValidas
 } from './database.js';
+import {
+    crearEtiquetasHTML,
+    renderizarServiciosHTML,
+    obtenerTextoAriaHeroSocial,
+    renderizarRedesFooterHTML
+} from './templates.js';
 
 const COMPONENTES = [
     { id: 'comp-navbar', url: 'components/navbar.html' },
@@ -20,6 +27,22 @@ const COMPONENTES = [
     { id: 'comp-footer', url: 'components/footer.html' },
     { id: 'comp-modal', url: 'components/modal.html' }
 ];
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+function establecerVisibilidadElemento(elemento, visible) {
+    if (!elemento) return;
+    elemento.classList.toggle('d-none', !visible);
+    elemento.toggleAttribute('hidden', !visible);
+    elemento.setAttribute('aria-hidden', String(!visible));
+}
+
+function actualizarEstadoChat(statusDiv, mensaje, variante = 'warning') {
+    if (!statusDiv) return;
+    statusDiv.classList.remove('d-none');
+    statusDiv.className = `mt-2 text-center small text-${variante}`;
+    statusDiv.textContent = mensaje;
+}
 
 function buscarServicioVisible(identificador) {
     const visibles = obtenerServiciosVisibles(siteConfig);
@@ -54,9 +77,7 @@ window.abrirModalServicio = function (identificador) {
     }
 
     if (etiquetasEl) {
-        etiquetasEl.innerHTML = servicio.etiquetas
-            .map((etiqueta) => `<span class="badge vl-tag-badge">${etiqueta}</span>`)
-            .join('');
+        etiquetasEl.innerHTML = crearEtiquetasHTML(servicio.etiquetas);
     }
 
     if (descripcionEl) {
@@ -64,15 +85,16 @@ window.abrirModalServicio = function (identificador) {
     }
 
     if (notaEl) {
-        notaEl.textContent = siteConfig.modoPreapertura
+        const nota = siteConfig.modoPreapertura
             ? siteConfig.estadoAviso
             : (servicio.notaConceptual || '');
-        notaEl.classList.toggle('d-none', !notaEl.textContent);
+        notaEl.textContent = nota;
+        notaEl.classList.toggle('d-none', !nota);
     }
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Bloquear cualquier envío nativo o interactivo antes de registrar manejadores de negocio
+    // Bloquear envíos en fase de captura antes de registrar manejadores interactivos
     aplicarBloqueoPreapertura();
 
     await cargarComponentes();
@@ -85,23 +107,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     configurarAnimacionesScroll();
 });
 
+async function cargarComponente({ id, url }) {
+    const contenedor = document.getElementById(id);
+    if (!contenedor) return;
+
+    if (contenedor.dataset.prerendered === 'true') {
+        return;
+    }
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            console.error(`Error cargando componente ${url}:`, response.status);
+            return;
+        }
+        contenedor.innerHTML = await response.text();
+    } catch (error) {
+        console.error(`Error de red al cargar ${url}:`, error);
+    }
+}
+
 async function cargarComponentes() {
-    await Promise.all(
-        COMPONENTES.map(async (comp) => {
-            const contenedor = document.getElementById(comp.id);
-            if (!contenedor) return;
-            try {
-                const response = await fetch(comp.url);
-                if (response.ok) {
-                    contenedor.innerHTML = await response.text();
-                } else {
-                    console.error(`Error cargando componente ${comp.url}:`, response.status);
-                }
-            } catch (error) {
-                console.error(`Error de red al cargar ${comp.url}:`, error);
-            }
-        })
-    );
+    await Promise.all(COMPONENTES.map(cargarComponente));
+}
+
+function deshabilitarControlesFormulario(form) {
+    if (!form) return;
+    form.setAttribute('aria-disabled', 'true');
+    form.querySelectorAll('input, textarea, select, button').forEach((ctrl) => {
+        ctrl.disabled = true;
+        ctrl.tabIndex = -1;
+    });
 }
 
 function aplicarBloqueoPreapertura() {
@@ -109,18 +145,16 @@ function aplicarBloqueoPreapertura() {
         return;
     }
 
-    // Intercepta cualquier submit en fase de captura (incluso con Enter)
     document.addEventListener(
         'submit',
         (event) => {
             event.preventDefault();
             event.stopImmediatePropagation();
-            const statusDiv = document.getElementById('chat-status');
-            if (statusDiv) {
-                statusDiv.classList.remove('d-none');
-                statusDiv.className = 'mt-2 text-center small text-warning';
-                statusDiv.textContent = 'Preapertura: los formularios y envíos de archivos están desactivados.';
-            }
+            actualizarEstadoChat(
+                document.getElementById('chat-status'),
+                'Preapertura: los formularios y envíos de archivos están desactivados.',
+                'warning'
+            );
         },
         true
     );
@@ -131,24 +165,9 @@ function aplicarBloqueoPreapertura() {
     const form = document.getElementById('floating-chat-form');
     const statusDiv = document.getElementById('chat-status');
 
-    if (form) {
-        form.setAttribute('aria-disabled', 'true');
-        form.querySelectorAll('input, textarea, select, button').forEach((ctrl) => {
-            ctrl.disabled = true;
-            ctrl.tabIndex = -1;
-        });
-    }
-
-    if (statusDiv) {
-        statusDiv.classList.remove('d-none');
-        statusDiv.className = 'mt-2 text-center small text-warning';
-        statusDiv.textContent = siteConfig.estadoAviso;
-    }
-
-    if (panel) {
-        panel.classList.add('d-none');
-        panel.setAttribute('aria-hidden', 'true');
-    }
+    deshabilitarControlesFormulario(form);
+    actualizarEstadoChat(statusDiv, siteConfig.estadoAviso, 'warning');
+    establecerVisibilidadElemento(panel, false);
 
     if (btn) {
         btn.disabled = true;
@@ -156,201 +175,75 @@ function aplicarBloqueoPreapertura() {
         btn.tabIndex = -1;
     }
 
-    if (container && (siteConfig.modoPreapertura || !siteConfig.mostrarBurbujaComercial)) {
-        container.classList.add('d-none');
-        container.setAttribute('hidden', '');
-        container.setAttribute('aria-hidden', 'true');
+    if (siteConfig.modoPreapertura || !siteConfig.mostrarBurbujaComercial) {
+        establecerVisibilidadElemento(container, false);
     }
 }
 
 function aplicarVisibilidadSecciones() {
-    const descuentosComp = document.getElementById('comp-descuentos');
-    const galeriaComp = document.getElementById('comp-galeria');
-
     const hayNovedades = obtenerPromocionesVisibles(siteConfig).length > 0;
     const hayGaleria = obtenerGaleriaVisibles(siteConfig).length > 0;
 
-    if (descuentosComp) {
-        const ocultarDescuentos = siteConfig.modoPreapertura || !siteConfig.mostrarNovedades || !hayNovedades;
-        descuentosComp.classList.toggle('d-none', ocultarDescuentos);
-        descuentosComp.toggleAttribute('hidden', ocultarDescuentos);
-        descuentosComp.setAttribute('aria-hidden', String(ocultarDescuentos));
-    }
+    const mostrarDescuentos = !siteConfig.modoPreapertura && siteConfig.mostrarNovedades && hayNovedades;
+    const mostrarGaleria = !siteConfig.modoPreapertura && siteConfig.mostrarGaleria && hayGaleria;
 
-    if (galeriaComp) {
-        const ocultarGaleria = siteConfig.modoPreapertura || !siteConfig.mostrarGaleria || !hayGaleria;
-        galeriaComp.classList.toggle('d-none', ocultarGaleria);
-        galeriaComp.toggleAttribute('hidden', ocultarGaleria);
-        galeriaComp.setAttribute('aria-hidden', String(ocultarGaleria));
-    }
+    establecerVisibilidadElemento(document.getElementById('comp-descuentos'), mostrarDescuentos);
+    establecerVisibilidadElemento(document.getElementById('comp-galeria'), mostrarGaleria);
 }
 
-function renderizarServicios() {
-    const contenedor = document.getElementById('servicios-grid');
-    if (!contenedor) return;
-
-    const visibles = obtenerServiciosVisibles(siteConfig);
-    contenedor.innerHTML = '';
-
-    if (visibles.length === 0) {
-        contenedor.innerHTML = `
-            <div class="col-12">
-                <div class="card service-card p-4 text-center">
-                    <p class="mb-0 text-light">Estamos preparando nuestra oferta de servicios. Vuelve pronto.</p>
-                </div>
-            </div>
-        `;
-        return;
-    }
-
-    const principal = visibles.find((s) => s.destacado) || visibles[0];
-    const secundarios = visibles.filter((s) => s.id !== principal.id);
-
-    const renderTags = (etiquetas) =>
-        etiquetas.map((etiqueta) => `<span class="badge vl-tag-badge">${etiqueta}</span>`).join('');
-
-    const notaPrincipal = principal.notaConceptual
-        ? `<p class="small vl-conceptual-note mb-3">${principal.notaConceptual}</p>`
-        : '';
-
-    const principalHTML = `
-        <div class="col-12">
-            <article class="card service-card vl-service-feature overflow-hidden">
-                <div class="row g-0 align-items-stretch">
-                    <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                <span class="vl-eyebrow mb-0">${principal.id} · SERVICIO PRINCIPAL</span>
-                                <span class="badge vl-status-badge">${principal.estadoEtiqueta}</span>
-                            </div>
-                            <h3 class="display-6 fw-bold text-white mb-3">${principal.titulo}</h3>
-                            <p class="vl-text-secondary mb-3">${principal.resumen}</p>
-                            <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Aplicaciones previstas">
-                                ${renderTags(principal.etiquetas)}
-                            </div>
-                            ${notaPrincipal}
-                        </div>
-                        <div class="pt-2">
-                            <button
-                                type="button"
-                                class="btn btn-vl-primary px-4 py-2"
-                                data-bs-toggle="modal"
-                                data-bs-target="#servicioModal"
-                                data-servicio-id="${principal.id}">
-                                ${principal.cta}
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-lg-5 vl-feature-visual d-flex flex-column align-items-center justify-content-center p-4 p-md-5 text-center">
-                        <div class="vl-reticle-box mb-3">
-                            <img
-                                src="${principal.imagen}"
-                                alt="${principal.imagenAlt}"
-                                width="1128"
-                                height="523"
-                                class="img-fluid vl-feature-img"
-                                loading="lazy">
-                        </div>
-                        <span class="vl-concept-pill">Ejemplo conceptual · En preparación</span>
-                    </div>
-                </div>
-            </article>
-        </div>
-    `;
-
-    contenedor.insertAdjacentHTML('beforeend', principalHTML);
-
-    secundarios.forEach((servicio) => {
-        const nota = servicio.notaConceptual
-            ? `<p class="small vl-conceptual-note mb-3">${servicio.notaConceptual}</p>`
-            : '';
-
-        const cardHTML = `
-            <div class="col-md-6">
-                <article class="card service-card vl-service-secondary h-100 p-4 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                            <span class="vl-eyebrow mb-0">${servicio.id} · COMPLEMENTARIO</span>
-                            <span class="badge vl-status-badge-subtle">${servicio.estadoEtiqueta}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <img
-                                src="${servicio.imagen}"
-                                alt="${servicio.imagenAlt}"
-                                width="64"
-                                height="64"
-                                class="vl-secondary-thumb flex-shrink-0"
-                                loading="lazy">
-                            <h3 class="card-title h4 mb-0 text-white">${servicio.titulo}</h3>
-                        </div>
-                        <p class="vl-text-secondary small mb-3">${servicio.resumen}</p>
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            ${renderTags(servicio.etiquetas)}
-                        </div>
-                        ${nota}
-                    </div>
-                    <div class="pt-3 border-top border-secondary-subtle d-flex justify-content-between align-items-center">
-                        <span class="small vl-text-muted">Bajo consulta futura</span>
-                        <button
-                            type="button"
-                            class="btn btn-vl-link p-0"
-                            data-bs-toggle="modal"
-                            data-bs-target="#servicioModal"
-                            data-servicio-id="${servicio.id}">
-                            ${servicio.cta} <span aria-hidden="true">&rarr;</span>
-                        </button>
-                    </div>
-                </article>
-            </div>
-        `;
-
-        contenedor.insertAdjacentHTML('beforeend', cardHTML);
-    });
-
+function vincularDisparadoresModal(contenedor) {
     contenedor.querySelectorAll('[data-servicio-id]').forEach((trigger) => {
+        if (trigger.dataset.modalBound === 'true') return;
+        trigger.dataset.modalBound = 'true';
         trigger.addEventListener('click', () => {
             window.abrirModalServicio(trigger.getAttribute('data-servicio-id'));
         });
     });
 }
 
-function renderizarRedesOficiales() {
-    const redes = Array.isArray(siteConfig.redesOficiales)
-        ? siteConfig.redesOficiales.filter((r) => r && r.url && /^https?:\/\//i.test(r.url))
-        : [];
+function renderizarServicios() {
+    const contenedor = document.getElementById('servicios-grid');
+    if (!contenedor) return;
 
+    // Preservar tarjetas ya prerenderizadas en dist/ y solo vincular eventos una vez
+    const yaPrerenderizado =
+        contenedor.dataset.prerendered === 'true' &&
+        contenedor.querySelectorAll('.service-card').length > 0;
+
+    if (!yaPrerenderizado) {
+        const visibles = obtenerServiciosVisibles(siteConfig);
+        contenedor.innerHTML = renderizarServiciosHTML(visibles);
+    }
+
+    vincularDisparadoresModal(contenedor);
+}
+
+function renderizarRedesOficiales() {
+    const redes = obtenerRedesOficialesValidas(siteConfig);
     const heroBtn = document.getElementById('hero-social-btn');
     const footerRedes = document.getElementById('footer-redes');
+    const hayRedes = redes.length > 0;
 
-    if (redes.length === 0) {
-        if (heroBtn) {
-            heroBtn.classList.add('d-none');
-            heroBtn.setAttribute('hidden', '');
-        }
-        if (footerRedes) {
-            footerRedes.classList.add('d-none');
-            footerRedes.setAttribute('hidden', '');
-        }
-        return;
-    }
+    establecerVisibilidadElemento(heroBtn, hayRedes);
+    establecerVisibilidadElemento(footerRedes, hayRedes);
+
+    if (!hayRedes) return;
 
     if (heroBtn) {
         heroBtn.href = redes[0].url;
-        heroBtn.classList.remove('d-none');
-        heroBtn.removeAttribute('hidden');
+        heroBtn.target = '_blank';
+        heroBtn.rel = 'noopener noreferrer';
+        heroBtn.setAttribute('aria-label', obtenerTextoAriaHeroSocial(redes[0]));
     }
 
     if (footerRedes) {
-        footerRedes.classList.remove('d-none');
-        footerRedes.removeAttribute('hidden');
-        footerRedes.innerHTML = redes
-            .map(
-                (red) => `
-                <a href="${red.url}" target="_blank" rel="noopener noreferrer" class="btn btn-vl-outline btn-sm px-3">
-                    ${red.nombre}
-                </a>`
-            )
-            .join('');
+        const yaPrerenderizado =
+            footerRedes.dataset.prerendered === 'true' &&
+            footerRedes.querySelectorAll('a').length === redes.length;
+
+        if (!yaPrerenderizado) {
+            footerRedes.innerHTML = renderizarRedesFooterHTML(redes);
+        }
     }
 }
 
@@ -358,10 +251,11 @@ function configurarNavegacionMovil() {
     const menu = document.getElementById('menuNavegacion');
     if (menu && window.bootstrap?.Collapse) {
         menu.querySelectorAll('a.nav-link, a.btn').forEach((link) => {
+            if (link.dataset.navBound === 'true') return;
+            link.dataset.navBound = 'true';
             link.addEventListener('click', () => {
                 if (menu.classList.contains('show')) {
-                    const instance = window.bootstrap.Collapse.getOrCreateInstance(menu);
-                    instance.hide();
+                    window.bootstrap.Collapse.getOrCreateInstance(menu).hide();
                 }
             });
         });
@@ -369,7 +263,8 @@ function configurarNavegacionMovil() {
 
     const modalFaqLink = document.getElementById('modal-faq-link');
     const modalEl = document.getElementById('servicioModal');
-    if (modalFaqLink && modalEl && window.bootstrap?.Modal) {
+    if (modalFaqLink && modalEl && window.bootstrap?.Modal && modalFaqLink.dataset.modalFaqBound !== 'true') {
+        modalFaqLink.dataset.modalFaqBound = 'true';
         modalFaqLink.addEventListener('click', () => {
             window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
         });
@@ -389,23 +284,99 @@ function configurarAnimacionesScroll() {
         return;
     }
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.08 }
-    );
+    try {
+        const viewportThreshold = window.innerHeight * 0.95;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08 }
+        );
 
-    elements.forEach((el) => observer.observe(el));
+        elements.forEach((el) => {
+            if (el.getBoundingClientRect().top < viewportThreshold) {
+                el.classList.add('visible');
+            } else {
+                observer.observe(el);
+            }
+        });
+
+        // Activar ocultamiento inicial solo tras inicializar el observador correctamente
+        document.documentElement.classList.add('vl-anim-ready');
+    } catch {
+        document.documentElement.classList.remove('vl-anim-ready');
+        elements.forEach((el) => el.classList.add('visible'));
+    }
+}
+
+function leerArchivoBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+    });
+}
+
+async function prepararAdjuntoChat(fileInput) {
+    if (!siteConfig.permitirAdjuntos || !fileInput || fileInput.files.length === 0) {
+        return { fileName: '', mimeType: '', fileData: null };
+    }
+
+    const file = fileInput.files[0];
+    if (file.size > MAX_FILE_BYTES) {
+        throw new Error('Error: El archivo excede los 5MB permitidos.');
+    }
+
+    return {
+        fileName: file.name,
+        mimeType: file.type,
+        fileData: await leerArchivoBase64(file)
+    };
+}
+
+function construirPayloadChat(adjunto) {
+    return {
+        name: document.getElementById('chat-name')?.value || '',
+        email: document.getElementById('chat-email')?.value || '',
+        phone: document.getElementById('chat-phone')?.value || '',
+        message: document.getElementById('chat-message')?.value || '',
+        ...adjunto
+    };
+}
+
+function establecerEstadoBotonEnvio(submitBtn, enviando) {
+    if (!submitBtn) return;
+    submitBtn.disabled = enviando;
+    submitBtn.innerHTML = enviando
+        ? '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Enviando...'
+        : 'Enviar a VectorLab';
+}
+
+async function enviarSolicitudChat(payload) {
+    const response = await fetch(siteConfig.cotizadorEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
 }
 
 function configurarBurbujaChat() {
-    if (siteConfig.modoPreapertura || !siteConfig.mostrarBurbujaComercial || !siteConfig.permitirEnvioExterno) {
+    if (
+        siteConfig.modoPreapertura ||
+        !siteConfig.permitirFormularios ||
+        !siteConfig.mostrarBurbujaComercial ||
+        !siteConfig.permitirEnvioExterno
+    ) {
         return;
     }
 
@@ -418,101 +389,38 @@ function configurarBurbujaChat() {
 
     if (!btn || !panel || !form) return;
 
-    btn.addEventListener('click', () => {
-        panel.classList.toggle('d-none');
-    });
-
-    if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-            panel.classList.add('d-none');
-        });
-    }
+    btn.addEventListener('click', () => panel.classList.toggle('d-none'));
+    closeBtn?.addEventListener('click', () => panel.classList.add('d-none'));
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        if (!siteConfig.permitirEnvioExterno || !siteConfig.cotizadorEndpoint) {
-            if (statusDiv) {
-                statusDiv.classList.remove('d-none');
-                statusDiv.className = 'mt-2 text-center small text-warning';
-                statusDiv.textContent = 'Canal de solicitudes no habilitado todavía.';
-            }
+        if (
+            siteConfig.modoPreapertura ||
+            !siteConfig.permitirFormularios ||
+            !siteConfig.permitirEnvioExterno ||
+            !siteConfig.cotizadorEndpoint
+        ) {
+            actualizarEstadoChat(statusDiv, 'Canal de solicitudes no habilitado todavía.', 'warning');
             return;
         }
 
-        const name = document.getElementById('chat-name')?.value || '';
-        const email = document.getElementById('chat-email')?.value || '';
-        const phone = document.getElementById('chat-phone')?.value || '';
-        const message = document.getElementById('chat-message')?.value || '';
-        const fileInput = document.getElementById('chat-file');
-
-        if (submitBtn) {
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Enviando...';
-            submitBtn.disabled = true;
-        }
-        if (statusDiv) {
-            statusDiv.classList.remove('d-none');
-            statusDiv.className = 'mt-2 text-center small text-info';
-            statusDiv.textContent = 'Procesando solicitud...';
-        }
-
-        let fileData = null;
-        let fileName = '';
-        let mimeType = '';
-
-        if (siteConfig.permitirAdjuntos && fileInput && fileInput.files.length > 0) {
-            const file = fileInput.files[0];
-            if (file.size > 5 * 1024 * 1024) {
-                if (statusDiv) {
-                    statusDiv.textContent = 'Error: El archivo excede los 5MB permitidos.';
-                    statusDiv.className = 'mt-2 text-center small text-danger';
-                }
-                if (submitBtn) {
-                    submitBtn.textContent = 'Enviar a VectorLab';
-                    submitBtn.disabled = false;
-                }
-                return;
-            }
-
-            fileName = file.name;
-            mimeType = file.type;
-            fileData = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(String(reader.result).split(',')[1]);
-                reader.onerror = (err) => reject(err);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        const payload = { name, email, phone, message, fileName, mimeType, fileData };
+        establecerEstadoBotonEnvio(submitBtn, true);
+        actualizarEstadoChat(statusDiv, 'Procesando solicitud...', 'info');
 
         try {
-            const response = await fetch(siteConfig.cotizadorEndpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            if (statusDiv) {
-                statusDiv.textContent = '¡Solicitud enviada con éxito!';
-                statusDiv.className = 'mt-2 text-center small text-success';
-            }
+            const adjunto = await prepararAdjuntoChat(document.getElementById('chat-file'));
+            await enviarSolicitudChat(construirPayloadChat(adjunto));
+            actualizarEstadoChat(statusDiv, '¡Solicitud enviada con éxito!', 'success');
             form.reset();
         } catch (error) {
             console.error('Error:', error);
-            if (statusDiv) {
-                statusDiv.textContent = 'Hubo un error de red al enviar.';
-                statusDiv.className = 'mt-2 text-center small text-danger';
-            }
-        }
-
-        if (submitBtn) {
-            submitBtn.textContent = 'Enviar a VectorLab';
-            submitBtn.disabled = false;
+            const mensaje = error?.message?.startsWith('Error:')
+                ? error.message
+                : 'Hubo un error de red al enviar.';
+            actualizarEstadoChat(statusDiv, mensaje, 'danger');
+        } finally {
+            establecerEstadoBotonEnvio(submitBtn, false);
         }
     });
 }

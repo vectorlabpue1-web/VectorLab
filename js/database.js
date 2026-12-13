@@ -5,6 +5,8 @@
 
 export const siteConfig = {
     modoPreapertura: true,
+    baseUrl: 'https://vectorlab.vectorlabpue1.workers.dev',
+    ogImagePath: 'assets/img/mascota_hero.png',
     marca: 'Vector Lab',
     eslogan: 'Tus ideas. Nuestra precisión.',
     ubicacion: 'San Andrés Cholula, Puebla, México',
@@ -16,9 +18,13 @@ export const siteConfig = {
     mostrarNovedades: false,
     mostrarGaleria: false,
     cotizadorEndpoint: '',
+    sitemapLastMod: null,
     redesOficiales: [
-        // Agregar únicamente perfiles oficiales verificados y aprobados por Carlos:
-        // { nombre: 'Facebook', etiqueta: 'FB', url: 'https://...' }
+        {
+            nombre: 'Facebook',
+            etiqueta: 'FB',
+            url: 'https://www.facebook.com/profile.php?id=61597128433005'
+        }
     ]
 };
 
@@ -36,6 +42,34 @@ export const promociones = [
 export const galeriaConceptos = [
     // Reservar para conceptos o trabajos reales aprobados con etiqueta explícita.
 ];
+
+/**
+ * Construye una entrada histórica archivada conservando su ID sin exposición pública.
+ */
+function crearServicioArchivado({ id, slug, orden, titulo, imagen }) {
+    return {
+        id,
+        slug,
+        categoria: 'archivo',
+        estado: 'archivado',
+        activo: false,
+        aprobado: false,
+        disponibleEnPreapertura: false,
+        destacado: false,
+        orden,
+        fecha_publicacion: null,
+        nuevo_hasta: null,
+        estadoEtiqueta: 'ARCHIVADO',
+        titulo,
+        resumen: 'Servicio archivado fuera del catálogo actual.',
+        imagen,
+        imagenAlt: 'Referencia histórica archivada',
+        etiquetas: ['Archivado'],
+        ejemploConceptual: false,
+        cta: 'No disponible',
+        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
+    };
+}
 
 export const servicios = [
     {
@@ -65,97 +99,38 @@ export const servicios = [
         ],
         ejemploConceptual: true,
         notaConceptual: 'Aplicaciones previstas · Ejemplo conceptual (servicio aún no disponible).',
+        // Nota de seguridad: descripcion admite marcado controlado local; mantener fuera de entrada de usuario.
         cta: 'Conocer enfoque láser',
         descripcion: 'Estamos preparando nuestro estudio en San Andrés Cholula, Puebla, con el corte y grabado láser como actividad principal futura.<br><br><strong>Aplicaciones previstas (ejemplos conceptuales):</strong> personalización, decoración, toppers para repostería, recuerdos para eventos y proyectos especiales.<br><br><strong>Estado actual:</strong> Preapertura. Aún no contamos con el equipo láser ni recibimos pedidos, archivos o cotizaciones de producción.'
     },
-    {
+    crearServicioArchivado({
         id: '02',
         slug: 'impresion-3d',
-        categoria: 'archivo',
-        estado: 'archivado',
-        activo: false,
-        aprobado: false,
-        disponibleEnPreapertura: false,
-        destacado: false,
         orden: 2,
-        fecha_publicacion: null,
-        nuevo_hasta: null,
-        estadoEtiqueta: 'ARCHIVADO',
         titulo: 'Impresión 3D',
-        resumen: 'Servicio archivado fuera del catálogo actual.',
-        imagen: 'assets/img/impresion_3d_bg.png',
-        imagenAlt: 'Referencia histórica archivada',
-        etiquetas: ['Archivado'],
-        ejemploConceptual: false,
-        cta: 'No disponible',
-        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
-    },
-    {
+        imagen: 'assets/img/impresion_3d_bg.png'
+    }),
+    crearServicioArchivado({
         id: '03',
         slug: 'ploteo-de-planos',
-        categoria: 'archivo',
-        estado: 'archivado',
-        activo: false,
-        aprobado: false,
-        disponibleEnPreapertura: false,
-        destacado: false,
         orden: 3,
-        fecha_publicacion: null,
-        nuevo_hasta: null,
-        estadoEtiqueta: 'ARCHIVADO',
         titulo: 'Ploteo de Planos',
-        resumen: 'Servicio archivado fuera del catálogo actual.',
-        imagen: 'assets/img/ploteo_planos_bg.png',
-        imagenAlt: 'Referencia histórica archivada',
-        etiquetas: ['Archivado'],
-        ejemploConceptual: false,
-        cta: 'No disponible',
-        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
-    },
-    {
+        imagen: 'assets/img/ploteo_planos_bg.png'
+    }),
+    crearServicioArchivado({
         id: '04',
         slug: 'impresion-digital-copiado',
-        categoria: 'archivo',
-        estado: 'archivado',
-        activo: false,
-        aprobado: false,
-        disponibleEnPreapertura: false,
-        destacado: false,
         orden: 4,
-        fecha_publicacion: null,
-        nuevo_hasta: null,
-        estadoEtiqueta: 'ARCHIVADO',
         titulo: 'Impresión Digital y Copiado',
-        resumen: 'Servicio archivado fuera del catálogo actual.',
-        imagen: 'assets/img/impresion_digital_bg.png',
-        imagenAlt: 'Referencia histórica archivada',
-        etiquetas: ['Archivado'],
-        ejemploConceptual: false,
-        cta: 'No disponible',
-        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
-    },
-    {
+        imagen: 'assets/img/impresion_digital_bg.png'
+    }),
+    crearServicioArchivado({
         id: '05',
         slug: 'corte-impresion-vinil',
-        categoria: 'archivo',
-        estado: 'archivado',
-        activo: false,
-        aprobado: false,
-        disponibleEnPreapertura: false,
-        destacado: false,
         orden: 5,
-        fecha_publicacion: null,
-        nuevo_hasta: null,
-        estadoEtiqueta: 'ARCHIVADO',
         titulo: 'Corte e Impresión de Vinil',
-        resumen: 'Servicio archivado fuera del catálogo actual.',
-        imagen: 'assets/img/corte_vinil_bg.png',
-        imagenAlt: 'Referencia histórica archivada',
-        etiquetas: ['Archivado'],
-        ejemploConceptual: false,
-        cta: 'No disponible',
-        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
-    },
+        imagen: 'assets/img/corte_vinil_bg.png'
+    }),
     {
         id: '06',
         slug: 'diseno-grafico-vectorizacion',
@@ -179,28 +154,13 @@ export const servicios = [
         cta: 'Ver enfoque',
         descripcion: 'El diseño gráfico aplicado y la vectorización forman parte de las disciplinas complementarias de Vector Lab para estructurar trazos limpios e identidad visual.<br><br><strong>Estado actual:</strong> Disciplina complementaria en etapa de preapertura; aún no se reciben pedidos ni cotizaciones comerciales.'
     },
-    {
+    crearServicioArchivado({
         id: '07',
         slug: 'sublimacion',
-        categoria: 'archivo',
-        estado: 'archivado',
-        activo: false,
-        aprobado: false,
-        disponibleEnPreapertura: false,
-        destacado: false,
         orden: 7,
-        fecha_publicacion: null,
-        nuevo_hasta: null,
-        estadoEtiqueta: 'ARCHIVADO',
         titulo: 'Sublimación',
-        resumen: 'Servicio archivado fuera del catálogo actual.',
-        imagen: 'assets/img/diseno_grafico_bg.png',
-        imagenAlt: 'Referencia histórica archivada',
-        etiquetas: ['Archivado'],
-        ejemploConceptual: false,
-        cta: 'No disponible',
-        descripcion: 'Servicio archivado fuera del catálogo público vigente.'
-    },
+        imagen: 'assets/img/diseno_grafico_bg.png'
+    }),
     {
         id: '08',
         slug: 'desarrollo-web-programacion',
@@ -245,24 +205,73 @@ export function esServicioVisible(servicio, config = siteConfig) {
     return true;
 }
 
+/**
+ * Devuelve los servicios visibles ordenados por prioridad de presentación.
+ */
 export function obtenerServiciosVisibles(config = siteConfig) {
     return servicios
         .filter((servicio) => esServicioVisible(servicio, config))
         .sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999));
 }
 
-export function obtenerPromocionesVisibles(config = siteConfig) {
-    if (config.modoPreapertura || !config.mostrarNovedades) return [];
+function filtrarColeccionPorServicio(items, habilitado, predicado, config = siteConfig) {
+    if (config.modoPreapertura || !habilitado) return [];
     const visiblesIds = new Set(obtenerServiciosVisibles(config).map((s) => s.id));
-    return promociones.filter(
-        (promo) => promo.activa === true && promo.estado === 'activo' && visiblesIds.has(promo.servicioId)
+    return items.filter((item) => predicado(item) && visiblesIds.has(item.servicioId));
+}
+
+/**
+ * Devuelve promociones activas vinculadas a servicios visibles fuera de preapertura.
+ */
+export function obtenerPromocionesVisibles(config = siteConfig) {
+    return filtrarColeccionPorServicio(
+        promociones,
+        config.mostrarNovedades,
+        (promo) => promo.activa === true && promo.estado === 'activo',
+        config
     );
 }
 
+/**
+ * Construye una URL pública absoluta a partir de baseUrl configurable.
+ */
+export function obtenerUrlPublica(ruta = '', config = siteConfig) {
+    const base = String(config.baseUrl || '').replace(/\/+$/, '');
+    const limpia = String(ruta || '').replace(/^\/+/, '');
+    return limpia ? `${base}/${limpia}` : `${base}/`;
+}
+
+/**
+ * Valida que una URL externa use explícitamente protocolo HTTPS.
+ */
+export function esUrlHttpsSegura(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Devuelve únicamente perfiles oficiales verificados con URL HTTPS válida.
+ */
+export function obtenerRedesOficialesValidas(config = siteConfig) {
+    if (!Array.isArray(config.redesOficiales)) return [];
+    return config.redesOficiales.filter(
+        (red) => red && typeof red.nombre === 'string' && red.nombre.trim() !== '' && esUrlHttpsSegura(red.url)
+    );
+}
+
+/**
+ * Devuelve elementos conceptuales aprobados vinculados a servicios visibles.
+ */
 export function obtenerGaleriaVisibles(config = siteConfig) {
-    if (config.modoPreapertura || !config.mostrarGaleria) return [];
-    const visiblesIds = new Set(obtenerServiciosVisibles(config).map((s) => s.id));
-    return galeriaConceptos.filter(
-        (item) => item.estado === 'activo' && item.aprobado === true && visiblesIds.has(item.servicioId)
+    return filtrarColeccionPorServicio(
+        galeriaConceptos,
+        config.mostrarGaleria,
+        (item) => item.estado === 'activo' && item.aprobado === true,
+        config
     );
 }
