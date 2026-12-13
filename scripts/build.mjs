@@ -30,6 +30,7 @@ const STATIC_ASSETS = [
     'assets/img/vectorlabletras.png',
     'assets/img/letras_vl.png',
     'assets/img/mascota_hero.png',
+    'assets/img/vectorlab-og-v1.png',
     'googlee7479e8db155df51.html'
 ];
 
@@ -262,6 +263,11 @@ function verificarManifiestoDist(archivosEsperados) {
     const esperados = new Set(['index.html', 'robots.txt', 'sitemap.xml', ...archivosEsperados]);
     if (reales.length !== esperados.size || reales.some((f) => !esperados.has(f))) {
         throw new Error(`Manifiesto de dist/ inesperado: ${reales.join(', ')}`);
+    }
+
+    const ogImg = fs.readFileSync(path.join(DIST_DIR, siteConfig.ogImagePath));
+    if (ogImg.readUInt32BE(16) !== 1200 || ogImg.readUInt32BE(20) !== 630) {
+        throw new Error(`Dimensiones inesperadas en ${siteConfig.ogImagePath}: se esperaba 1200x630.`);
     }
 
     return reales;

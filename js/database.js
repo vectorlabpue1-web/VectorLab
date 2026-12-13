@@ -6,7 +6,7 @@
 export const siteConfig = {
     modoPreapertura: true,
     baseUrl: 'https://vectorlab.vectorlabpue1.workers.dev',
-    ogImagePath: 'assets/img/mascota_hero.png',
+    ogImagePath: 'assets/img/vectorlab-og-v1.png',
     marca: 'Vector Lab',
     eslogan: 'Tus ideas. Nuestra precisión.',
     ubicacion: 'San Andrés Cholula, Puebla, México',
