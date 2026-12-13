@@ -132,3 +132,15 @@ export function renderizarServiciosHTML(visibles = []) {
         ...secundarios.map(crearTarjetaSecundariaHTML)
     ].join('');
 }
+
+export function obtenerTextoAriaHeroSocial(red) {
+    return `Síguenos en ${red.nombre} oficial de Vector Lab (se abre en una pestaña nueva)`;
+}
+
+export function renderizarRedesFooterHTML(redes = []) {
+    return redes
+        .map(
+            (red) => `<a href="${escaparHTML(red.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escaparHTML(`Visitar ${red.nombre} oficial de Vector Lab (se abre en una pestaña nueva)`)}" class="btn btn-vl-outline btn-sm px-3">${escaparHTML(red.nombre)}</a>`
+        )
+        .join('');
+}

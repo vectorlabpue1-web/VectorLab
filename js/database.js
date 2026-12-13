@@ -18,9 +18,13 @@ export const siteConfig = {
     mostrarNovedades: false,
     mostrarGaleria: false,
     cotizadorEndpoint: '',
+    sitemapLastMod: null,
     redesOficiales: [
-        // Agregar únicamente perfiles oficiales verificados y aprobados por Carlos:
-        // { nombre: 'Facebook', etiqueta: 'FB', url: 'https://...' }
+        {
+            nombre: 'Facebook',
+            etiqueta: 'FB',
+            url: 'https://www.facebook.com/profile.php?id=61597128433005'
+        }
     ]
 };
 
@@ -95,6 +99,7 @@ export const servicios = [
         ],
         ejemploConceptual: true,
         notaConceptual: 'Aplicaciones previstas · Ejemplo conceptual (servicio aún no disponible).',
+        // Nota de seguridad: descripcion admite marcado controlado local; mantener fuera de entrada de usuario.
         cta: 'Conocer enfoque láser',
         descripcion: 'Estamos preparando nuestro estudio en San Andrés Cholula, Puebla, con el corte y grabado láser como actividad principal futura.<br><br><strong>Aplicaciones previstas (ejemplos conceptuales):</strong> personalización, decoración, toppers para repostería, recuerdos para eventos y proyectos especiales.<br><br><strong>Estado actual:</strong> Preapertura. Aún no contamos con el equipo láser ni recibimos pedidos, archivos o cotizaciones de producción.'
     },
@@ -234,6 +239,29 @@ export function obtenerUrlPublica(ruta = '', config = siteConfig) {
     const base = String(config.baseUrl || '').replace(/\/+$/, '');
     const limpia = String(ruta || '').replace(/^\/+/, '');
     return limpia ? `${base}/${limpia}` : `${base}/`;
+}
+
+/**
+ * Valida que una URL externa use explícitamente protocolo HTTPS.
+ */
+export function esUrlHttpsSegura(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Devuelve únicamente perfiles oficiales verificados con URL HTTPS válida.
+ */
+export function obtenerRedesOficialesValidas(config = siteConfig) {
+    if (!Array.isArray(config.redesOficiales)) return [];
+    return config.redesOficiales.filter(
+        (red) => red && typeof red.nombre === 'string' && red.nombre.trim() !== '' && esUrlHttpsSegura(red.url)
+    );
 }
 
 /**

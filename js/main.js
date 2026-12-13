@@ -4,12 +4,14 @@ import {
     promociones,
     obtenerServiciosVisibles,
     obtenerPromocionesVisibles,
-    obtenerGaleriaVisibles
+    obtenerGaleriaVisibles,
+    obtenerRedesOficialesValidas
 } from './database.js';
 import {
-    escaparHTML,
     crearEtiquetasHTML,
-    renderizarServiciosHTML
+    renderizarServiciosHTML,
+    obtenerTextoAriaHeroSocial,
+    renderizarRedesFooterHTML
 } from './templates.js';
 
 const COMPONENTES = [
@@ -109,7 +111,6 @@ async function cargarComponente({ id, url }) {
     const contenedor = document.getElementById(id);
     if (!contenedor) return;
 
-    // Si el build estático ya prerenderizó este bloque, evitar fetch redundante de parciales
     if (contenedor.dataset.prerendered === 'true') {
         return;
     }
@@ -192,6 +193,8 @@ function aplicarVisibilidadSecciones() {
 
 function vincularDisparadoresModal(contenedor) {
     contenedor.querySelectorAll('[data-servicio-id]').forEach((trigger) => {
+        if (trigger.dataset.modalBound === 'true') return;
+        trigger.dataset.modalBound = 'true';
         trigger.addEventListener('click', () => {
             window.abrirModalServicio(trigger.getAttribute('data-servicio-id'));
         });
@@ -202,16 +205,21 @@ function renderizarServicios() {
     const contenedor = document.getElementById('servicios-grid');
     if (!contenedor) return;
 
-    const visibles = obtenerServiciosVisibles(siteConfig);
-    contenedor.innerHTML = renderizarServiciosHTML(visibles);
+    // Preservar tarjetas ya prerenderizadas en dist/ y solo vincular eventos una vez
+    const yaPrerenderizado =
+        contenedor.dataset.prerendered === 'true' &&
+        contenedor.querySelectorAll('.service-card').length > 0;
+
+    if (!yaPrerenderizado) {
+        const visibles = obtenerServiciosVisibles(siteConfig);
+        contenedor.innerHTML = renderizarServiciosHTML(visibles);
+    }
+
     vincularDisparadoresModal(contenedor);
 }
 
 function renderizarRedesOficiales() {
-    const redes = Array.isArray(siteConfig.redesOficiales)
-        ? siteConfig.redesOficiales.filter((r) => r && r.url && /^https?:\/\//i.test(r.url))
-        : [];
-
+    const redes = obtenerRedesOficialesValidas(siteConfig);
     const heroBtn = document.getElementById('hero-social-btn');
     const footerRedes = document.getElementById('footer-redes');
     const hayRedes = redes.length > 0;
@@ -223,17 +231,19 @@ function renderizarRedesOficiales() {
 
     if (heroBtn) {
         heroBtn.href = redes[0].url;
+        heroBtn.target = '_blank';
+        heroBtn.rel = 'noopener noreferrer';
+        heroBtn.setAttribute('aria-label', obtenerTextoAriaHeroSocial(redes[0]));
     }
 
     if (footerRedes) {
-        footerRedes.innerHTML = redes
-            .map(
-                (red) => `
-                <a href="${escaparHTML(red.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-vl-outline btn-sm px-3">
-                    ${escaparHTML(red.nombre)}
-                </a>`
-            )
-            .join('');
+        const yaPrerenderizado =
+            footerRedes.dataset.prerendered === 'true' &&
+            footerRedes.querySelectorAll('a').length === redes.length;
+
+        if (!yaPrerenderizado) {
+            footerRedes.innerHTML = renderizarRedesFooterHTML(redes);
+        }
     }
 }
 
@@ -241,6 +251,8 @@ function configurarNavegacionMovil() {
     const menu = document.getElementById('menuNavegacion');
     if (menu && window.bootstrap?.Collapse) {
         menu.querySelectorAll('a.nav-link, a.btn').forEach((link) => {
+            if (link.dataset.navBound === 'true') return;
+            link.dataset.navBound = 'true';
             link.addEventListener('click', () => {
                 if (menu.classList.contains('show')) {
                     window.bootstrap.Collapse.getOrCreateInstance(menu).hide();
@@ -251,7 +263,8 @@ function configurarNavegacionMovil() {
 
     const modalFaqLink = document.getElementById('modal-faq-link');
     const modalEl = document.getElementById('servicioModal');
-    if (modalFaqLink && modalEl && window.bootstrap?.Modal) {
+    if (modalFaqLink && modalEl && window.bootstrap?.Modal && modalFaqLink.dataset.modalFaqBound !== 'true') {
+        modalFaqLink.dataset.modalFaqBound = 'true';
         modalFaqLink.addEventListener('click', () => {
             window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
         });
@@ -271,19 +284,34 @@ function configurarAnimacionesScroll() {
         return;
     }
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        },
-        { threshold: 0.08 }
-    );
+    try {
+        const viewportThreshold = window.innerHeight * 0.95;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08 }
+        );
 
-    elements.forEach((el) => observer.observe(el));
+        elements.forEach((el) => {
+            if (el.getBoundingClientRect().top < viewportThreshold) {
+                el.classList.add('visible');
+            } else {
+                observer.observe(el);
+            }
+        });
+
+        // Activar ocultamiento inicial solo tras inicializar el observador correctamente
+        document.documentElement.classList.add('vl-anim-ready');
+    } catch {
+        document.documentElement.classList.remove('vl-anim-ready');
+        elements.forEach((el) => el.classList.add('visible'));
+    }
 }
 
 function leerArchivoBase64(file) {

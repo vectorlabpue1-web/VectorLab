@@ -1,11 +1,17 @@
 # Guía de despliegue limpio y Google Search Console (Vector Lab)
 
-## 1. Despliegue estático en Cloudflare Workers (`wrangler.jsonc`)
-- **Comando de build:** `node scripts/build.mjs` (o `npm run build`).
-- **Directorio servido:** `./dist` (definido en `wrangler.jsonc` con `not_found_handling: "none"`).
-- **Qué incluye `dist/`:** `index.html` prerenderizado, `robots.txt`, `sitemap.xml`, `css/bootstrap.min.css`, `css/styles.css`, `js/bootstrap.bundle.min.js`, `js/database.js`, `js/templates.js`, `js/main.js` y únicamente los 4 recursos de identidad activos en `assets/img/`.
+## 1. Configuración en Cloudflare Workers (`wrangler.jsonc`)
+- **Archivo fuente:** `wrangler.jsonc` (`name: "vectorlab"`, `compatibility_date: "2026-12-12"`).
+- **Build sin duplicación:** `wrangler.jsonc` ya declara `"build": { "command": "node scripts/build.mjs" }`. En el panel de **Cloudflare Workers → Settings → Builds & Deployments**:
+  - **Build command:** dejar **vacío** (o no repetir `npm run build` / `node scripts/build.mjs`) para que no se ejecute dos veces.
+  - **Deploy command:** `npx wrangler deploy`.
+  - **Directorio servido:** `./dist` (leído automáticamente desde `assets.directory` en `wrangler.jsonc`, con `not_found_handling: "none"`).
+- **Preview protegida (ramas de prueba):**
+  - En ramas distintas de `main` usar vista previa (`npx wrangler versions upload`) protegida mediante **Cloudflare Access** o restringiendo indexación con cabecera HTTP `X-Robots-Tag: noindex` antes de cualquier prueba pública.
+- **Qué incluye `dist/` (13 archivos):** `index.html` prerenderizado, `robots.txt`, `sitemap.xml`, `css/bootstrap.min.css`, `css/styles.css`, `js/bootstrap.bundle.min.js`, `js/database.js`, `js/templates.js`, `js/main.js` y únicamente los 4 recursos de identidad activos en `assets/img/`.
 - **Qué queda excluido de `dist/`:** `AGENTS.md`, `docs/`, `.vectorlab/`, `.git/`, `components/` sueltos, `scripts/`, `package.json`, `wrangler.jsonc`, mapas `.map` e imágenes históricas archivadas.
-- **Reversión rápida (rollback):** en Cloudflare Workers → *Deployments* → seleccionar el deployment verificado anterior y pulsar *Rollback*, o en Git revertir el último commit con `git revert <sha>` (sin `reset --hard` ni force push).
+- **Validación posterior al despliegue:** comprobar HTTP `200` en `/`, `/robots.txt`, `/sitemap.xml`, `/assets/img/mascota_hero.png`, enlace oficial de Facebook (`https://www.facebook.com/profile.php?id=61597128433005`), `canonical`, `og:url`, `og:image`, `sameAs` en `JSON-LD`, y HTTP `404` en `/AGENTS.md`, `/docs/SEO-PLAN.md`, `/.vectorlab/`, `/.git/HEAD`, `/image.png`.
+- **Reversión rápida (rollback):** en Cloudflare Workers → *Deployments* → seleccionar el deployment verificado anterior y pulsar *Rollback* (o `npx wrangler rollback`), o en Git revertir con `git revert <sha>` (sin `reset --hard` ni force push).
 
 ## 2. Migración futura a dominio propio
 1. Actualizar `siteConfig.baseUrl` en `js/database.js` con el dominio definitivo HTTPS (sin slash final).

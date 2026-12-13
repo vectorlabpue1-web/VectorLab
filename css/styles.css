@@ -434,13 +434,19 @@ body {
 /* =========================================
    ANIMACIONES MODERADAS Y REDUCED MOTION
    ========================================= */
+/* Visibles por defecto (mejora progresiva ante JS deshabilitado o fallo de carga) */
 .fade-in-element {
+    opacity: 1;
+    transform: none;
+}
+
+html.vl-anim-ready .fade-in-element {
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.55s ease-out, transform 0.55s ease-out;
 }
 
-.fade-in-element.visible {
+html.vl-anim-ready .fade-in-element.visible {
     opacity: 1;
     transform: translateY(0);
 }
@@ -465,7 +471,9 @@ body {
     }
 
     .fade-in-element,
-    .fade-in-element.visible {
+    .fade-in-element.visible,
+    html.vl-anim-ready .fade-in-element,
+    html.vl-anim-ready .fade-in-element.visible {
         opacity: 1;
         transform: none;
         transition: none;
