@@ -29,7 +29,8 @@ const STATIC_ASSETS = [
     'assets/img/lobo.png',
     'assets/img/vectorlabletras.png',
     'assets/img/letras_vl.png',
-    'assets/img/mascota_hero.png'
+    'assets/img/mascota_hero.png',
+    'googlee7479e8db155df51.html'
 ];
 
 const PARTIALS = [
@@ -241,6 +242,7 @@ function verificarManifiestoDist(archivosEsperados) {
         '.git',
         'components',
         'scripts',
+        'src',
         'package.json',
         'wrangler.jsonc'
     ];
